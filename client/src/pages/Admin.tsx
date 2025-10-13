@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
 import { Download, Users, Mail, Building2 } from "lucide-react";
-import type { Lead } from "@shared/schema";
+import type { LeadAPI } from "@shared/schema";
 import { Header } from "@/components/Header";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,7 @@ const businessTypeLabels: Record<string, string> = {
 };
 
 export default function Admin() {
-  const { data: leads, isLoading } = useQuery<Lead[]>({
+  const { data: leads, isLoading } = useQuery<LeadAPI[]>({
     queryKey: ["/api/leads"],
   });
 

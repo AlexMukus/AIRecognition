@@ -135,9 +135,9 @@ export function WaitlistForm() {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="food">Продукты питания</SelectItem>
-                          <SelectItem value="construction">Стройматериалы</SelectItem>
-                          <SelectItem value="other">Другое</SelectItem>
+                          <SelectItem value="food" data-testid="option-food">Продукты питания</SelectItem>
+                          <SelectItem value="construction" data-testid="option-construction">Стройматериалы</SelectItem>
+                          <SelectItem value="other" data-testid="option-other">Другое</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />

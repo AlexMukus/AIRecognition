@@ -32,3 +32,8 @@ export const insertLeadSchema = createInsertSchema(leads).omit({
 
 export type InsertLead = z.infer<typeof insertLeadSchema>;
 export type Lead = typeof leads.$inferSelect;
+
+// API response type - dates are serialized as strings
+export type LeadAPI = Omit<Lead, 'createdAt'> & {
+  createdAt: string;
+};
