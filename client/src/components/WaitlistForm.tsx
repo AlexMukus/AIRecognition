@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import { useMutation } from "@tanstack/react-query";
+import { insertLeadSchema } from "@shared/schema";
+import type { z } from "zod";
 import { Loader2, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -22,22 +24,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
-const formSchema = z.object({
-  email: z.string().email("Введите корректный email"),
-  company: z.string().min(2, "Название компании должно содержать минимум 2 символа"),
-  businessType: z.string().min(1, "Выберите тип бизнеса"),
-});
-
-type FormValues = z.infer<typeof formSchema>;
+type FormValues = z.infer<typeof insertLeadSchema>;
 
 export function WaitlistForm() {
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(insertLeadSchema),
     defaultValues: {
       email: "",
       company: "",
@@ -45,25 +41,36 @@ export function WaitlistForm() {
     },
   });
 
-  const onSubmit = async (data: FormValues) => {
-    setIsSubmitting(true);
-    
-    // TODO: Remove mock functionality - replace with actual API call
-    console.log("Form submitted:", data);
-    
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    setIsSubmitting(false);
-    setIsSuccess(true);
-    
-    toast({
-      title: "Спасибо за регистрацию!",
-      description: "Мы свяжемся с вами в ближайшее время.",
-    });
+  const createLeadMutation = useMutation({
+    mutationFn: async (data: FormValues) => {
+      return await apiRequest("/api/leads", {
+        method: "POST",
+        body: JSON.stringify(data),
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+    },
+    onSuccess: () => {
+      setIsSuccess(true);
+      toast({
+        title: "Спасибо за регистрацию!",
+        description: "Мы свяжемся с вами в ближайшее время.",
+      });
+      form.reset();
+      setTimeout(() => setIsSuccess(false), 3000);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Ошибка",
+        description: error.message || "Не удалось отправить форму. Попробуйте еще раз.",
+        variant: "destructive",
+      });
+    },
+  });
 
-    form.reset();
-    
-    setTimeout(() => setIsSuccess(false), 3000);
+  const onSubmit = async (data: FormValues) => {
+    createLeadMutation.mutate(data);
   };
 
   return (
@@ -148,10 +155,10 @@ export function WaitlistForm() {
                   type="submit" 
                   className="w-full" 
                   size="lg"
-                  disabled={isSubmitting || isSuccess}
+                  disabled={createLeadMutation.isPending || isSuccess}
                   data-testid="button-submit-form"
                 >
-                  {isSubmitting && <Loader2 className="mr-2 h-5 w-5 animate-spin" />}
+                  {createLeadMutation.isPending && <Loader2 className="mr-2 h-5 w-5 animate-spin" />}
                   {isSuccess && <CheckCircle2 className="mr-2 h-5 w-5" />}
                   {isSuccess ? "Вы в списке!" : "Присоединиться к списку ожидания"}
                 </Button>
