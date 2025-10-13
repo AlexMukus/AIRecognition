@@ -43,13 +43,7 @@ export function WaitlistForm() {
 
   const createLeadMutation = useMutation({
     mutationFn: async (data: FormValues) => {
-      return await apiRequest("/api/leads", {
-        method: "POST",
-        body: JSON.stringify(data),
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
+      return await apiRequest("POST", "/api/leads", data);
     },
     onSuccess: () => {
       setIsSuccess(true);
