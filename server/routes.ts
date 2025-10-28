@@ -23,6 +23,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       maxAge: 24 * 60 * 60 * 1000, // 24 hours
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
     },
     store: storage.sessionStore,
   };
@@ -47,6 +48,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     if (password === process.env.ADMIN_PASSWORD) {
       req.session.isAdmin = true;
+      await new Promise<void>((resolve, reject) => {
+        req.session.save((err) => {
+          if (err) {
+            console.error("Session save error:", err);
+            reject(err);
+          } else {
+            console.log("Session saved successfully, isAdmin:", req.session.isAdmin);
+            resolve();
+          }
+        });
+      });
       res.status(200).send("Login successful");
     } else {
       res.status(401).send("Invalid password");
@@ -65,7 +77,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/admin/session", (req, res) => {
     // Always return 200 with session status to avoid query errors
-    res.json({ isAdmin: !!req.session?.isAdmin });
+    const isAdmin = !!req.session?.isAdmin;
+    console.log("Session check - isAdmin:", isAdmin, "sessionID:", req.sessionID);
+    res.json({ isAdmin });
   });
 
   // Leads endpoints - public

@@ -23,6 +23,7 @@ export default function AdminLogin() {
         headers: {
           "Content-Type": "application/json",
         },
+        credentials: "include", // Important for cookies in production
         body: JSON.stringify({ password }),
       });
 
