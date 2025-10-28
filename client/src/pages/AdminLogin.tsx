@@ -28,16 +28,23 @@ export default function AdminLogin() {
       });
 
       if (response.ok) {
+        const data = await response.json();
+        console.log("Login response:", data);
+        
         toast({
           title: "Вход выполнен",
           description: "Добро пожаловать в админ-панель",
         });
-        setLocation("/admin");
+        
+        // Small delay to ensure cookie is set
+        setTimeout(() => {
+          setLocation("/admin");
+        }, 100);
       } else {
-        const error = await response.text();
+        const error = await response.json();
         toast({
           title: "Ошибка входа",
-          description: error || "Неверный пароль",
+          description: error.message || "Неверный пароль",
           variant: "destructive",
         });
       }

@@ -14,6 +14,9 @@ function requireAdminAuth(req: Request, res: Response, next: NextFunction) {
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Detect if we're running on HTTPS (production)
+  const isProduction = process.env.REPL_SLUG !== undefined || process.env.NODE_ENV === "production";
+  
   // Setup session middleware
   const sessionSettings: session.SessionOptions = {
     secret: process.env.SESSION_SECRET || "default-secret-change-in-production",
@@ -22,11 +25,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     cookie: {
       maxAge: 24 * 60 * 60 * 1000, // 24 hours
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+      secure: isProduction,
+      sameSite: isProduction ? "none" : "lax",
     },
     store: storage.sessionStore,
   };
+
+  console.log("Session settings:", {
+    isProduction,
+    secure: sessionSettings.cookie?.secure,
+    sameSite: sessionSettings.cookie?.sameSite,
+  });
 
   app.use(session(sessionSettings));
 
@@ -54,14 +63,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
             console.error("Session save error:", err);
             reject(err);
           } else {
-            console.log("Session saved successfully, isAdmin:", req.session.isAdmin);
+            console.log("Session saved successfully:");
+            console.log("  - isAdmin:", req.session.isAdmin);
+            console.log("  - sessionID:", req.sessionID);
+            console.log("  - cookie:", req.session.cookie);
             resolve();
           }
         });
       });
-      res.status(200).send("Login successful");
+      res.status(200).json({ success: true, message: "Login successful" });
     } else {
-      res.status(401).send("Invalid password");
+      res.status(401).json({ success: false, message: "Invalid password" });
     }
   });
 
