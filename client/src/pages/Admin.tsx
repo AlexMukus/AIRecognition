@@ -1,12 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
+import { useEffect } from "react";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
-import { Download, Users, Mail, Building2 } from "lucide-react";
+import { Download, Users, Mail, Building2, LogOut } from "lucide-react";
 import type { LeadAPI } from "@shared/schema";
 import { Header } from "@/components/Header";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
 
 const businessTypeLabels: Record<string, string> = {
   food: "Продукты питания",
@@ -15,9 +18,57 @@ const businessTypeLabels: Record<string, string> = {
 };
 
 export default function Admin() {
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+
+  // Check authentication
+  const { data: session, isLoading: sessionLoading } = useQuery<{ isAdmin: boolean }>({
+    queryKey: ["/api/admin/session"],
+    retry: false,
+  });
+
+  useEffect(() => {
+    if (!sessionLoading && !session?.isAdmin) {
+      setLocation("/admin/login");
+    }
+  }, [session, sessionLoading, setLocation]);
+
   const { data: leads, isLoading } = useQuery<LeadAPI[]>({
     queryKey: ["/api/leads"],
+    enabled: !!session?.isAdmin,
   });
+
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/admin/logout", { method: "POST" });
+      toast({
+        title: "Выход выполнен",
+        description: "Вы вышли из системы",
+      });
+      setLocation("/admin/login");
+    } catch (error) {
+      toast({
+        title: "Ошибка",
+        description: "Не удалось выполнить выход",
+        variant: "destructive",
+      });
+    }
+  };
+
+  if (sessionLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+          <p className="mt-4 text-muted-foreground">Загрузка...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!session?.isAdmin) {
+    return null;
+  }
 
   const exportToCSV = () => {
     if (!leads || leads.length === 0) return;
@@ -58,14 +109,24 @@ export default function Admin() {
                 Список зарегистрированных потенциальных клиентов
               </p>
             </div>
-            <Button
-              onClick={exportToCSV}
-              disabled={!leads || leads.length === 0}
-              data-testid="button-export-csv"
-            >
-              <Download className="mr-2 h-4 w-4" />
-              Экспорт в CSV
-            </Button>
+            <div className="flex items-center gap-4">
+              <Button
+                variant="outline"
+                onClick={handleLogout}
+                data-testid="button-logout"
+              >
+                <LogOut className="mr-2 h-4 w-4" />
+                Выйти
+              </Button>
+              <Button
+                onClick={exportToCSV}
+                disabled={!leads || leads.length === 0}
+                data-testid="button-export-csv"
+              >
+                <Download className="mr-2 h-4 w-4" />
+                Экспорт в CSV
+              </Button>
+            </div>
           </div>
 
           <div className="grid gap-6 md:grid-cols-3 mb-8">
