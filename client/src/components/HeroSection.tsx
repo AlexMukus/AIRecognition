@@ -1,8 +1,10 @@
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { useLanguage } from "@/lib/i18n";
 
 export function HeroSection() {
+  const { t } = useLanguage();
+  
   const scrollToForm = () => {
     document
       .getElementById("waitlist-form")
@@ -16,13 +18,10 @@ export function HeroSection() {
           <div className="flex flex-col justify-center space-y-8">
             <div className="space-y-4">
               <h1 className="text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
-                Забудьте о сканировании штрихкодов
+                {t("hero.title")}
               </h1>
               <p className="text-lg text-muted-foreground md:text-xl lg:text-2xl">
-                AI-система распознавания товаров для киосков самообслуживания.
-                Ускорьте обслуживание на{" "}
-                <span className="font-semibold text-accent">73%</span> и
-                сократите очереди до нуля.
+                {t("hero.description")}
               </p>
             </div>
 
@@ -32,7 +31,7 @@ export function HeroSection() {
                 onClick={scrollToForm}
                 data-testid="button-hero-primary"
               >
-                Присоединиться к списку ожидания
+                {t("hero.cta")}
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </div>
@@ -51,22 +50,22 @@ export function HeroSection() {
                   </div>
                   <div className="space-y-2">
                     <p className="text-sm font-medium text-muted-foreground">
-                      Камера
+                      {t("hero.demo.camera")}
                     </p>
                     <div className="h-1 w-full bg-muted rounded-full overflow-hidden">
                       <div className="h-full w-3/4 bg-primary rounded-full animate-pulse" />
                     </div>
                     <p className="text-sm font-medium text-muted-foreground">
-                      AI распознавание
+                      {t("hero.demo.ai")}
                     </p>
                     <div className="h-1 w-full bg-muted rounded-full overflow-hidden">
                       <div className="h-full w-full bg-accent rounded-full" />
                     </div>
                     <p className="text-lg font-semibold text-foreground mt-4">
-                      Товар определен: Яблоки
+                      {t("hero.demo.result")}
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      99.8% точность
+                      {t("hero.demo.accuracy")}
                     </p>
                   </div>
                 </div>

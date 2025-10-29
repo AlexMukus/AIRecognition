@@ -2,9 +2,12 @@ import { Sparkles, LayoutDashboard, Home } from "lucide-react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "./ThemeToggle";
+import { LanguageToggle } from "./LanguageToggle";
+import { useLanguage } from "@/lib/i18n";
 
 export function Header() {
   const [location, setLocation] = useLocation();
+  const { t } = useLanguage();
   const isAdminPage = location === "/admin";
 
   const scrollToForm = () => {
@@ -26,7 +29,8 @@ export function Header() {
             <span className="text-lg font-bold">AI Recognition</span>
           </button>
           
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
+            <LanguageToggle />
             <ThemeToggle />
             {isAdminPage ? (
               <Button 
@@ -35,7 +39,7 @@ export function Header() {
                 data-testid="button-home"
               >
                 <Home className="mr-2 h-4 w-4" />
-                На главную
+                {t("header.home")}
               </Button>
             ) : (
               <>
@@ -45,13 +49,13 @@ export function Header() {
                   data-testid="button-admin"
                 >
                   <LayoutDashboard className="mr-2 h-4 w-4" />
-                  Админка
+                  {t("header.admin")}
                 </Button>
                 <Button 
                   onClick={scrollToForm}
                   data-testid="button-header-cta"
                 >
-                  Присоединиться
+                  {t("header.join")}
                 </Button>
               </>
             )}

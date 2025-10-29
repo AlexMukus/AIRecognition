@@ -1,17 +1,17 @@
 import { X, Check } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { useLanguage } from "@/lib/i18n";
 
 export function ProblemSolutionSection() {
+  const { t } = useLanguage();
+  
   return (
     <section className="py-16 md:py-20 lg:py-24 bg-muted/30">
       <div className="container mx-auto max-w-7xl px-4 md:px-6 lg:px-8">
         <div className="text-center space-y-4 mb-12">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">
-            Проблема vs Решение
+            {t("problem.title")} vs {t("solution.title")}
           </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Сравните традиционный подход с нашей AI-технологией
-          </p>
         </div>
 
         <div className="grid gap-8 md:grid-cols-2">
@@ -20,24 +20,20 @@ export function ProblemSolutionSection() {
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-destructive/10">
                 <X className="h-6 w-6 text-destructive" />
               </div>
-              <h3 className="text-2xl font-bold">Традиционный метод</h3>
+              <h3 className="text-2xl font-bold">{t("problem.subtitle")}</h3>
             </div>
             <ul className="space-y-4">
               <li className="flex gap-3">
                 <X className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
-                <span className="text-muted-foreground">Долгое ожидание в очередях</span>
+                <span className="text-muted-foreground">{t("problem.point1.desc")}</span>
               </li>
               <li className="flex gap-3">
                 <X className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
-                <span className="text-muted-foreground">Ручное сканирование каждого штрихкода</span>
+                <span className="text-muted-foreground">{t("problem.point2.desc")}</span>
               </li>
               <li className="flex gap-3">
                 <X className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
-                <span className="text-muted-foreground">Ошибки при идентификации товаров</span>
-              </li>
-              <li className="flex gap-3">
-                <X className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
-                <span className="text-muted-foreground">Потеря времени персонала и клиентов</span>
+                <span className="text-muted-foreground">{t("problem.point3.desc")}</span>
               </li>
             </ul>
           </Card>
@@ -47,24 +43,20 @@ export function ProblemSolutionSection() {
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent/10">
                 <Check className="h-6 w-6 text-accent" />
               </div>
-              <h3 className="text-2xl font-bold">Наше AI-решение</h3>
+              <h3 className="text-2xl font-bold">{t("solution.subtitle")}</h3>
             </div>
             <ul className="space-y-4">
               <li className="flex gap-3">
                 <Check className="h-5 w-5 text-accent shrink-0 mt-0.5" />
-                <span className="text-foreground">Мгновенное распознавание товаров</span>
+                <span className="text-foreground">{t("solution.point1.desc")}</span>
               </li>
               <li className="flex gap-3">
                 <Check className="h-5 w-5 text-accent shrink-0 mt-0.5" />
-                <span className="text-foreground">Автоматическая идентификация без штрихкодов</span>
+                <span className="text-foreground">{t("solution.point2.desc")}</span>
               </li>
               <li className="flex gap-3">
                 <Check className="h-5 w-5 text-accent shrink-0 mt-0.5" />
-                <span className="text-foreground">99.8% точность распознавания</span>
-              </li>
-              <li className="flex gap-3">
-                <Check className="h-5 w-5 text-accent shrink-0 mt-0.5" />
-                <span className="text-foreground">Экономия времени на 73%</span>
+                <span className="text-foreground">{t("solution.point3.desc")}</span>
               </li>
             </ul>
           </Card>

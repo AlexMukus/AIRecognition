@@ -25,12 +25,14 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { useLanguage } from "@/lib/i18n";
 
 type FormValues = z.infer<typeof insertLeadSchema>;
 
 export function WaitlistForm() {
   const [isSuccess, setIsSuccess] = useState(false);
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(insertLeadSchema),
@@ -48,16 +50,16 @@ export function WaitlistForm() {
     onSuccess: () => {
       setIsSuccess(true);
       toast({
-        title: "Спасибо за регистрацию!",
-        description: "Мы свяжемся с вами в ближайшее время.",
+        title: t("form.toast.success.title"),
+        description: t("form.toast.success.desc"),
       });
       form.reset();
       setTimeout(() => setIsSuccess(false), 3000);
     },
     onError: (error: Error) => {
       toast({
-        title: "Ошибка",
-        description: error.message || "Не удалось отправить форму. Попробуйте еще раз.",
+        title: t("form.toast.error.title"),
+        description: error.message || t("form.toast.error.desc"),
         variant: "destructive",
       });
     },
@@ -73,10 +75,10 @@ export function WaitlistForm() {
         <div className="mx-auto max-w-2xl">
           <div className="text-center space-y-4 mb-8">
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">
-              Присоединяйтесь к списку ожидания
+              {t("form.title")}
             </h2>
             <p className="text-lg text-muted-foreground">
-              Получите ранний доступ к нашей AI-системе распознавания товаров
+              {t("form.subtitle")}
             </p>
           </div>
 
@@ -88,10 +90,10 @@ export function WaitlistForm() {
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Email</FormLabel>
+                      <FormLabel>{t("form.email")}</FormLabel>
                       <FormControl>
                         <Input 
-                          placeholder="your@email.com" 
+                          placeholder={t("form.email.placeholder")}
                           {...field} 
                           data-testid="input-email"
                         />
@@ -106,10 +108,10 @@ export function WaitlistForm() {
                   name="company"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Название компании</FormLabel>
+                      <FormLabel>{t("form.company")}</FormLabel>
                       <FormControl>
                         <Input 
-                          placeholder="ООО 'Ваша компания'" 
+                          placeholder={t("form.company.placeholder")}
                           {...field} 
                           data-testid="input-company"
                         />
@@ -124,20 +126,26 @@ export function WaitlistForm() {
                   name="businessType"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Тип бизнеса</FormLabel>
+                      <FormLabel>{t("form.businessType")}</FormLabel>
                       <Select 
                         onValueChange={field.onChange} 
                         defaultValue={field.value}
                       >
                         <FormControl>
                           <SelectTrigger data-testid="select-business-type">
-                            <SelectValue placeholder="Выберите тип бизнеса" />
+                            <SelectValue placeholder={t("form.businessType.placeholder")} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="food" data-testid="option-food">Продукты питания</SelectItem>
-                          <SelectItem value="construction" data-testid="option-construction">Стройматериалы</SelectItem>
-                          <SelectItem value="other" data-testid="option-other">Другое</SelectItem>
+                          <SelectItem value="food" data-testid="option-food">
+                            {t("form.businessType.food")}
+                          </SelectItem>
+                          <SelectItem value="construction" data-testid="option-construction">
+                            {t("form.businessType.construction")}
+                          </SelectItem>
+                          <SelectItem value="other" data-testid="option-other">
+                            {t("form.businessType.other")}
+                          </SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -154,11 +162,11 @@ export function WaitlistForm() {
                 >
                   {createLeadMutation.isPending && <Loader2 className="mr-2 h-5 w-5 animate-spin" />}
                   {isSuccess && <CheckCircle2 className="mr-2 h-5 w-5" />}
-                  {isSuccess ? "Вы в списке!" : "Присоединиться к списку ожидания"}
+                  {isSuccess ? t("form.success") : t("form.submit")}
                 </Button>
 
                 <p className="text-xs text-center text-muted-foreground">
-                  Мы уважаем вашу конфиденциальность. Ваши данные не будут переданы третьим лицам.
+                  {t("form.privacy")}
                 </p>
               </form>
             </Form>

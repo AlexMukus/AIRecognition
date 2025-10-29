@@ -1,6 +1,9 @@
 import { Sparkles, Mail } from "lucide-react";
+import { useLanguage } from "@/lib/i18n";
 
 export function Footer() {
+  const { t } = useLanguage();
+  
   return (
     <footer className="border-t bg-muted/30 py-12">
       <div className="container mx-auto max-w-7xl px-4 md:px-6 lg:px-8">
@@ -13,12 +16,11 @@ export function Footer() {
               <span className="text-lg font-bold">AI Recognition</span>
             </div>
             <p className="text-sm text-muted-foreground">
-              Инновационная система распознавания товаров на базе искусственного интеллекта для B2B-сектора.
+              {t("footer.tagline")}
             </p>
           </div>
 
           <div className="space-y-4">
-            <h3 className="text-sm font-semibold">Контакты</h3>
             <div className="space-y-2">
               <a 
                 href="mailto:info@airecognition.com" 
@@ -34,7 +36,7 @@ export function Footer() {
 
         <div className="mt-8 border-t pt-8 text-center">
           <p className="text-sm text-muted-foreground">
-            © 2024 AI Recognition. Все права защищены.
+            © 2024 AI Recognition. {t("footer.rights")}
           </p>
         </div>
       </div>
